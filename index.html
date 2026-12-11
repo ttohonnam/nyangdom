@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NYANGDOM : Dark Cat Defense</title>
+  <style>
+    /* 다크 판타지 테마 디자인 토큰 */
+    :root {
+      --bg-dark: #09090d;
+      --card-bg: rgba(16, 16, 22, 0.82);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* 모바일 중심 세로 컨테이너: 상단 로고와 붉은 달이 가려지지 않도록 하단 정렬 */
+    .page-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px 28px;
+      /* BG.PNG 위에 하단 암전 그라데이션 적용 + 이미지 로드 전/미리보기용 붉은 달 폴백 그라데이션 */
+      background:
+        linear-gradient(to bottom, rgba(9, 9, 13, 0.05) 0%, rgba(9, 9, 13, 0.28) 48%, rgba(9, 9, 13, 0.94) 100%),
+        url('./BG.PNG') center top / cover no-repeat,
+        radial-gradient(circle at 50% 20%, rgba(185, 28, 28, 0.45) 0%, rgba(88, 28, 135, 0.2) 38%, #09090d 75%);
+      overflow: hidden;
+    }
+
+    /* 하단 글래스모피즘 카드 */
+    .card {
+      position: relative;
+      width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 46px 20px 22px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 우측 상단 한/영 전환 토글 */
+    .lang-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: #09090d;
+    }
+
+    /* 크로스플레이 배지 */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.34);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* 타이틀 및 서브타이틀 */
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    /* 액션 버튼 그룹 */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Google Play 버튼 */
+    .btn-google {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+    }
+
+    /* Steam 버튼 */
+    .btn-steam {
+      background: linear-gradient(135deg, #1f3347 0%, #14202e 100%);
+      border: 1px solid rgba(102, 192, 244, 0.38);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 이메일 복사 버튼 */
+    .btn-contact {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+      padding: 13px 18px;
+    }
+
+    /* 푸터 */
+    .footer {
+      margin-top: 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* 이메일 복사 완료 플로팅 토스트 알림 */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <main class="card">
+      <!-- 한/영 수동 전환 토글 -->
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button id="btn-ko" type="button" class="lang-btn" onclick="setLang('ko')">KR</button>
+        <button id="btn-en" type="button" class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+
+      <div class="badge" id="t-badge">PC ↔ 모바일 크로스플레이</div>
+      <h1 id="t-title">냥덤 : 다크 캣 디펜스</h1>
+      <p class="desc" id="t-desc">2~4인 실시간 멀티플레이 · 다크 판타지 고양이 디펜스</p>
+
+      <div class="btn-group">
+        <!-- Google Play 다운로드 -->
+        <a class="btn btn-google" href="https://play.google.com/store/apps/details?id=com.ttohonnam.Nyangdom" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
+          </svg>
+          <span id="t-google">Google Play 무료 다운로드</span>
+        </a>
+
+        <!-- Steam 바로가기 -->
+        <a class="btn btn-steam" href="https://store.steampowered.com/app/5403210/Nyangdom_Dark_Cat_Defense/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.455 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
+          </svg>
+          <span id="t-steam">Steam 페이지 바로가기 (PC)</span>
+        </a>
+
+        <!-- 문의 이메일 복사 버튼 -->
+        <button type="button" class="btn btn-contact" onclick="copyEmail()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span id="t-contact">문의 이메일 복사 (ttohonnam@gmail.com)</span>
+        </button>
+      </div>
+
+      <div class="footer">© ttohonnam</div>
+    </main>
+  </div>
+
+  <!-- 복사 완료 토스트 메시지 -->
+  <div id="toast" class="toast" role="status" aria-live="polite">이메일 주소가 복사되었습니다!</div>
+
+  <script>
+    const EMAIL_ADDRESS = "ttohonnam@gmail.com";
+    let currentLang = "ko";
+    let toastTimer = null;
+
+    // 한/영 다국어 텍스트
+    const texts = {
+      ko: {
+        badge: "PC ↔ 모바일 크로스플레이",
+        title: "냥덤 : 다크 캣 디펜스",
+        desc: "2~4인 실시간 멀티플레이 · 다크 판타지 고양이 디펜스",
+        google: "Google Play 무료 다운로드",
+        steam: "Steam 페이지 바로가기 (PC)",
+        contact: "문의 이메일 복사 (ttohonnam@gmail.com)",
+        toast: "이메일 주소가 복사되었습니다!"
+      },
+      en: {
+        badge: "PC ↔ MOBILE CROSSPLAY",
+        title: "NYANGDOM : Dark Cat Defense",
+        desc: "2–4P Real-Time Multiplayer · Dark Fantasy Cat Defense",
+        google: "Download Free on Google Play",
+        steam: "View on Steam (PC)",
+        contact: "Copy Email (ttohonnam@gmail.com)",
+        toast: "Email copied to clipboard!"
+      }
+    };
+
+    // 언어 전환 함수
+    function setLang(lang) {
+      try {
+        currentLang = texts[lang] ? lang : "en";
+        const t = texts[currentLang];
+        document.documentElement.lang = currentLang;
+        document.getElementById("t-badge").textContent = t.badge;
+        document.getElementById("t-title").textContent = t.title;
+        document.getElementById("t-desc").textContent = t.desc;
+        document.getElementById("t-google").textContent = t.google;
+        document.getElementById("t-steam").textContent = t.steam;
+        document.getElementById("t-contact").textContent = t.contact;
+        document.getElementById("btn-ko").classList.toggle("active", currentLang === "ko");
+        document.getElementById("btn-en").classList.toggle("active", currentLang === "en");
+      } catch (e) {
+        console.error("Language switch error:", e);
+      }
+    }
+
+    // 토스트 알림 표시 (2.2초 후 자동 사라짐)
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.textContent = texts[currentLang].toast;
+      toast.classList.add("show");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    // 인앱 브라우저(인스타그램 등)에서도 안정적으로 동작하는 이메일 복사 함수
+    function copyEmail() {
+      const fallbackCopy = () => {
+        const textarea = document.createElement("textarea");
+        textarea.value = EMAIL_ADDRESS;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        try {
+          document.execCommand("copy");
+          showToast();
+        } catch (err) {
+          console.error("Fallback copy failed:", err);
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(EMAIL_ADDRESS)
+          .then(showToast)
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // 접속자 기기 언어 자동 감지
+    const userLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
+    setLang(userLang.startsWith("ko") ? "ko" : "en");
+  </script>
+</body>
+</html>
